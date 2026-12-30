@@ -63,6 +63,8 @@ export const CHANNELS = {
   EXPORT_BUILD: 'export:build',
   EXPORT_CANCEL: 'export:cancel',
   EXPORT_PROGRESS: 'export:progress',
+  IMPORT_PREVIEW: 'import:preview',
+  IMPORT_APPLY: 'import:apply',
   WIKI_SEARCH: 'wiki:search',
   WIKI_OPEN_PDF: 'wiki:openPdf',
   WIKI_INDEX_REPORT: 'wiki:indexReport',
@@ -90,6 +92,57 @@ export const CHANNELS = {
   HISTORY_GENERATE_RESPOND: 'history:generateRespond',
   SHELTER_GENERATE_DESCRIPTION: 'shelter:generateDescription',
 } as const;
+
+export type ImportAction = 'added' | 'updated' | 'unchanged' | 'skipped' | 'failed';
+
+export interface ImportItemOutcome {
+  entity: string;
+  identifier: string | number;
+  shelterSlug?: string;
+  action: ImportAction;
+  reason?: string;
+}
+
+export interface ImportCounts {
+  added: number;
+  updated: number;
+  unchanged: number;
+  skipped: number;
+  failed: number;
+  filesToCopy?: number;
+  filesToReplace?: number;
+  filesCopied?: number;
+  filesReplaced?: number;
+}
+
+export interface ImportPreview {
+  cancelled: false;
+  packagePath: string;
+  packageName: string;
+  packageSha256: string;
+  canApply: boolean;
+  counts: ImportCounts & { filesToCopy: number; filesToReplace: number };
+  items: ImportItemOutcome[];
+}
+
+export interface ImportCancelled {
+  cancelled: true;
+}
+
+export type ImportPreviewResponse = ImportPreview | ImportCancelled;
+
+export interface ImportApplyRequest {
+  packagePath: string;
+  packageSha256: string;
+}
+
+export interface ImportRunResult {
+  status: 'applied' | 'partial' | 'rejected' | 'cancelled';
+  packageName: string;
+  packageSha256: string;
+  counts: ImportCounts & { filesCopied: number; filesReplaced: number };
+  items: ImportItemOutcome[];
+}
 
 export interface CollectionFileStatus {
   name: string;
@@ -613,6 +666,10 @@ export interface ElectronAPI {
     build: () => Promise<ExportResult>;
     cancel: () => Promise<void>;
     onProgress: (callback: (progress: ExportProgress) => void) => () => void;
+  };
+  import: {
+    preview: () => Promise<ImportPreviewResponse>;
+    apply: (request: ImportApplyRequest) => Promise<ImportRunResult>;
   };
   wiki: {
     search: (query: string, collections?: string[]) => Promise<WikiSearchResult[]>;

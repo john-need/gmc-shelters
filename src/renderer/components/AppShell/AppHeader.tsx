@@ -1,9 +1,13 @@
 import { useRef, useState, useEffect } from 'react';
 import gmcLogo from '../../../../assets/gmc-btv-logo.png';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import type { RootState } from '../../store';
+import type { AppDispatch } from '../../store';
+import { loadShelters } from '../../store/sheltersSlice';
 import type { ExportProgress, ExportResult } from '@shared/ipc-types';
+import type { ImportPreview, ImportRunResult } from '@shared/ipc-types';
 import ExportModal from '../ExportModal/ExportModal';
+import ImportModal from '../ImportModal/ImportModal';
 import type { ExportPhase } from '../ExportModal/ExportModal';
 import { useGuardedNav } from '../NavigationGuard/NavigationGuardProvider';
 
@@ -14,6 +18,7 @@ interface Props {
 
 export default function AppHeader({ onNewShelter, onOpenSettings }: Props) {
   const guardedNav = useGuardedNav();
+  const dispatch = useDispatch<AppDispatch>();
   const count = useSelector((s: RootState) => s.shelters.list.length);
   const [menuOpen, setMenuOpen] = useState(false);
   const btnRef = useRef<HTMLDivElement>(null);
@@ -45,6 +50,12 @@ export default function AppHeader({ onNewShelter, onOpenSettings }: Props) {
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
   const [exportResult, setExportResult] = useState<ExportResult | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [importPreview, setImportPreview] = useState<ImportPreview | null>(null);
+  const [importResult, setImportResult] = useState<ImportRunResult | null>(null);
+  const [importPhase, setImportPhase] = useState<'preview' | 'applying' | 'result' | 'error'>('preview');
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importBusy, setImportBusy] = useState(false);
+  const importing = importPreview !== null;
 
   const handleExport = async () => {
     setExportPhase('exporting');
@@ -75,6 +86,46 @@ export default function AppHeader({ onNewShelter, onOpenSettings }: Props) {
     setExportModalOpen(false);
   };
 
+  const handleImport = async () => {
+    setImportError(null);
+    setImportBusy(true);
+    try {
+      const result = await window.api.import.preview();
+      if (result.cancelled) return;
+      setImportPreview(result);
+      setImportResult(null);
+      setImportPhase('preview');
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : String(err));
+      setImportPhase('error');
+    } finally {
+      setImportBusy(false);
+    }
+  };
+
+  const handleImportApply = async () => {
+    if (!importPreview) return;
+    setImportPhase('applying');
+    try {
+      const nextResult = await window.api.import.apply({
+        packagePath: importPreview.packagePath,
+        packageSha256: importPreview.packageSha256,
+      });
+      setImportResult(nextResult);
+      if (nextResult.status === 'applied' || nextResult.status === 'partial') dispatch(loadShelters());
+      setImportPhase('result');
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : String(err));
+      setImportPhase('error');
+    }
+  };
+
+  const closeImport = () => {
+    setImportPreview(null);
+    setImportResult(null);
+    setImportError(null);
+  };
+
   return (
     <>
       <header className="app-header">
@@ -99,11 +150,14 @@ export default function AppHeader({ onNewShelter, onOpenSettings }: Props) {
 
         <div className="header-divider" />
 
-        <button className="btn" onClick={handleExport} disabled={exportModalOpen}>
+        <button className="btn" onClick={handleExport} disabled={exportModalOpen || importBusy || importing}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6"/>
           </svg>
           Export
+        </button>
+        <button className="btn" onClick={handleImport} disabled={exportModalOpen || importBusy || importing}>
+          Import
         </button>
 
         {/* Settings cog */}
@@ -226,6 +280,26 @@ export default function AppHeader({ onNewShelter, onOpenSettings }: Props) {
           error={exportError}
           onCancel={handleExportCancelOrDismiss}
         />
+      )}
+      {importPreview && (
+        <ImportModal
+          preview={importPreview}
+          phase={importPhase}
+          result={importResult}
+          error={importError}
+          onApply={handleImportApply}
+          onCancel={closeImport}
+        />
+      )}
+      {!importPreview && importError && (
+        <div role="alert" style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.45)' }} />
+          <div style={{ position: 'relative', background: 'var(--surface,#fff)', padding: 20, borderRadius: 10, maxWidth: 430 }}>
+            <strong>Import rejected</strong>
+            <p style={{ fontSize: 12, color: 'var(--rust,#a04030)' }}>{importError}</p>
+            <button className="btn" onClick={closeImport}>Dismiss</button>
+          </div>
+        </div>
       )}
     </>
   );

@@ -215,7 +215,7 @@ npm test -- --selectProjects renderer
 
 Complete these steps after first-time setup and after significant changes:
 
-- [ ] `npm start` → desktop window opens within 5 seconds; title bar shows "gmc-shelters"
+- [ ] `npm start` → desktop window opens within 5 seconds; title bar shows "GMC Shelters" and the GMC logo icon
 - [ ] Edit a file in `src/renderer/` → change appears in the running app without a full restart (HMR)
 - [ ] Open a second terminal and run `npm start` again → second process exits immediately; original window gains focus
 - [ ] Close the main window → terminal process exits cleanly with code 0 (no hang, no error)
@@ -235,5 +235,5 @@ is not supported). Expected output paths:
 | Windows | `npm run make` | `out/make/zip/win32/*.zip` |
 | Linux | `npm run make` | `out/make/zip/linux/*.zip` |
 
-Before distributing, replace `assets/icon.png` (and `assets/icon.icns` / `assets/icon.ico` for
-macOS and Windows respectively) with a real application icon at 1024×1024 pixels.
+The running app uses `assets/gmc-btv-logo.png` for its window and dock/taskbar icon. Packaged
+builds continue to use the platform-specific `assets/icon.icns` and `assets/icon.ico` files.

@@ -32,6 +32,7 @@ const noopApi: ElectronAPI = {
   sources: { getByShelter: noop, getAll: noop, create: noop, update: noop, delete: noop, cleanUpQuote: noop },
   mapMarkers: { getByShelter: noop, create: noop, update: noop, delete: noop },
   export: { build: noop, cancel: noop, onProgress: () => () => {} },
+  import: { preview: () => Promise.resolve({ cancelled: true }), apply: noop },
   wiki: {
     search: () => Promise.resolve([]),
     openPdf: () => Promise.resolve({ ok: true }),

@@ -1,6 +1,6 @@
 <!--
 Sync Impact Report
-- Version change: template -> 1.0.0
+- Version change: 1.0.0 -> 1.1.0
 - Modified principles:
   - [PRINCIPLE_1_NAME] -> I. Repository Data & Local Assets as Source of Truth
   - [PRINCIPLE_2_NAME] -> II. Test-First Changes Are Mandatory
@@ -112,4 +112,4 @@ were specified before implementation for covered change types, external contract
 exist where required, sync workflows are auditable and rerunnable, and the solution avoids unjustified
 structure expansion or assumptions about missing WordPress theme code.
 
-**Version**: 1.0.0 | **Ratified**: 2026-05-05 | **Last Amended**: 2026-05-05
+**Version**: 1.1.0 | **Ratified**: 2026-05-05 | **Last Amended**: 2026-08-21

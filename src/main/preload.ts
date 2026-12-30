@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { CHANNELS } from '@shared/ipc-types';
-import type { ElectronAPI, Architecture, Category, CategoryInput, Shelter, ShelterCreateInput, PhotoUpdateInput, PhotoUploadInput, PhotoReorderInput, ReconcileApplyInput, Source, SourceInput, MapMarkerCreateInput, MapMarkerUpdateInput, FileMetadataTag, ExportProgress, WikiSearchResult, CollectionStatus, CollectionsRunRequest, CollectionsRunResult, CollectionsProgress, CollectionDefaultsRequest, CollectionDefaultsResult, CollectionsAddFilesRequest, CollectionsAddFilesResult, CollectionsDeleteFileRequest, CollectionsDeleteRequest, WikiIndexReport, WikiHeaderPayload, WikiSaveHeaderResult, AiModelTier, WebSearchResponse, GenerateHistoryRequest, GenerateHistoryResponse, GenerateHistoryEvent, McpConnectionInfo, GenerateDescriptionRequest, GenerateDescriptionResponse } from '../shared/ipc-types';
+import type { ElectronAPI, Architecture, Category, CategoryInput, Shelter, ShelterCreateInput, PhotoUpdateInput, PhotoUploadInput, PhotoReorderInput, ReconcileApplyInput, Source, SourceInput, MapMarkerCreateInput, MapMarkerUpdateInput, FileMetadataTag, ExportProgress, WikiSearchResult, CollectionStatus, CollectionsRunRequest, CollectionsRunResult, CollectionsProgress, CollectionDefaultsRequest, CollectionDefaultsResult, CollectionsAddFilesRequest, CollectionsAddFilesResult, CollectionsDeleteFileRequest, CollectionsDeleteRequest, WikiIndexReport, WikiHeaderPayload, WikiSaveHeaderResult, AiModelTier, WebSearchResponse, GenerateHistoryRequest, GenerateHistoryResponse, GenerateHistoryEvent, McpConnectionInfo, GenerateDescriptionRequest, GenerateDescriptionResponse, ImportApplyRequest } from '../shared/ipc-types';
 
 const api: ElectronAPI = {
   categories: {
@@ -101,6 +101,10 @@ const api: ElectronAPI = {
       ipcRenderer.on(CHANNELS.EXPORT_PROGRESS, handler);
       return () => ipcRenderer.removeListener(CHANNELS.EXPORT_PROGRESS, handler);
     },
+  },
+  import: {
+    preview: () => ipcRenderer.invoke(CHANNELS.IMPORT_PREVIEW),
+    apply: (request: ImportApplyRequest) => ipcRenderer.invoke(CHANNELS.IMPORT_APPLY, request),
   },
   wiki: {
     search: (query: string, collections?: string[]): Promise<WikiSearchResult[]> =>

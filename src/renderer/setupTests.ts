@@ -82,6 +82,16 @@ const mockApi: ElectronAPI = {
     cancel: jest.fn().mockResolvedValue(undefined),
     onProgress: jest.fn().mockReturnValue(jest.fn()),
   },
+  import: {
+    preview: jest.fn().mockResolvedValue({ cancelled: true }),
+    apply: jest.fn().mockResolvedValue({
+      status: 'applied',
+      packageName: '',
+      packageSha256: '',
+      counts: { added: 0, updated: 0, unchanged: 0, skipped: 0, failed: 0, filesCopied: 0, filesReplaced: 0 },
+      items: [],
+    }),
+  },
   wiki: {
     search: jest.fn().mockResolvedValue([]),
     openPdf: jest.fn().mockResolvedValue({ ok: true }),

@@ -1,5 +1,6 @@
 import type { ForgeConfig } from '@electron-forge/shared-types';
 import { VitePlugin } from '@electron-forge/plugin-vite';
+import path from 'node:path';
 
 const config: ForgeConfig = {
   publishers: [
@@ -16,9 +17,14 @@ const config: ForgeConfig = {
     },
   ],
   packagerConfig: {
+    name: 'GMC Shelters',
     appBundleId: 'tech.inulabs.gmc-shelters',
-    executableName: 'gmc-shelters',
-    icon: 'assets/icon',
+    extendInfo: {
+      CFBundleDisplayName: 'GMC Shelters',
+      CFBundleName: 'GMC Shelters',
+    },
+    icon: path.join(__dirname, 'assets', 'icon'),
+    extraResource: [path.join(__dirname, 'assets', 'gmc-btv-logo.png')],
     ignore: (file) => {
       if (!file) return false;
       if (/^\/\.vite($|\/)/.test(file)) return false;

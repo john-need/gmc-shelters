@@ -11,6 +11,7 @@ import { registerMapMarkerHandlers } from './ipc/map-markers';
 import { registerArchitectureHandlers } from './ipc/architectures';
 import { registerCategoryHandlers } from './ipc/categories';
 import { registerExportHandlers } from './ipc/export';
+import { registerImportHandlers } from './ipc/import';
 import { registerWikiSearchHandlers } from './ipc/wiki-search';
 import { registerAiSettingsHandlers } from './ipc/ai-settings';
 import { registerCollectionsHandlers } from './ipc/collections';
@@ -29,6 +30,8 @@ declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string;
 declare const MAIN_WINDOW_VITE_NAME: string;
 
 let mainWindow: BrowserWindow | null = null;
+
+app.setName('GMC Shelters');
 
 function buildMenu(): Electron.Menu {
   return Menu.buildFromTemplate([
@@ -72,9 +75,21 @@ function buildMenu(): Electron.Menu {
 }
 
 function createWindow() {
+  const iconPath = path.join(
+    app.isPackaged ? process.resourcesPath : app.getAppPath(),
+    'assets',
+    'gmc-btv-logo.png',
+  );
+
+  if (process.platform === 'darwin') {
+    app.dock?.setIcon(iconPath);
+  }
+
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
+    title: 'GMC Shelters',
+    icon: iconPath,
     titleBarStyle: 'hidden',
     trafficLightPosition: { x: -999, y: -999 }, // hidden; custom titlebar used
     webPreferences: {
@@ -166,6 +181,7 @@ if (!app.requestSingleInstanceLock()) {
     registerArchitectureHandlers();
     registerCategoryHandlers();
     registerExportHandlers();
+    registerImportHandlers();
     registerWikiSearchHandlers();
     registerAiSettingsHandlers();
     registerResearchWebSearchHandlers();

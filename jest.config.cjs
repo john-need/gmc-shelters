@@ -5,7 +5,12 @@ module.exports = {
     {
       displayName: 'main',
       testEnvironment: 'node',
-      testMatch: ['<rootDir>/src/main/**/*.test.ts', '<rootDir>/src/factories/**/*.test.ts'],
+      testMatch: [
+        '<rootDir>/src/main/**/*.test.ts',
+        '<rootDir>/src/factories/**/*.test.ts',
+        '<rootDir>/tests/integration/**/*.test.ts',
+        '<rootDir>/tests/contract/**/*.test.ts',
+      ],
       transform: {
         '^.+\\.ts$': ['ts-jest', { diagnostics: false }],
       },
@@ -22,6 +27,8 @@ module.exports = {
         '<rootDir>/src/renderer/**/*.test.tsx',
         '<rootDir>/src/renderer/**/*.test.ts',
         '<rootDir>/src/shared/**/*.test.ts',
+        '<rootDir>/tests/unit/**/*.test.tsx',
+        '<rootDir>/tests/unit/**/*.test.ts',
       ],
       transform: {
         '^.+\\.(ts|tsx)$': ['ts-jest', { diagnostics: false }],

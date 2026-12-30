@@ -21,6 +21,24 @@ describe('main process index', () => {
     expect(app.requestSingleInstanceLock).toHaveBeenCalled();
   });
 
+  it('uses GMC Shelters branding for the running app', async () => {
+    const electron = await import('electron');
+    await import('./index');
+
+    expect(electron.app.setName).toHaveBeenCalledWith('GMC Shelters');
+
+    const readyCalls = (electron.app.on as jest.Mock).mock.calls as Array<[string, () => void]>;
+    const readyCall = readyCalls.find(([event]) => event === 'ready');
+    if (readyCall) await readyCall[1]();
+
+    const BW = electron.BrowserWindow as unknown as {
+      instances: Array<{ options: { icon: string; title: string } }>;
+    };
+    const options = BW.instances[0].options;
+    expect(options.icon).toMatch(/assets[\\/]gmc-btv-logo\.png$/);
+    expect(options.title).toBe('GMC Shelters');
+  });
+
   it('calls app.quit() when single-instance lock is not acquired', async () => {
     const { app } = await import('electron');
     (app.requestSingleInstanceLock as jest.Mock).mockReturnValueOnce(false);

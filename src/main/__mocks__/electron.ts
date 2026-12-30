@@ -5,6 +5,7 @@ const app = {
   getPath: jest.fn(() => '/tmp'),
   getVersion: jest.fn(() => '0.1.0'),
   getAppPath: jest.fn(() => '/tmp/app'),
+  setName: jest.fn(),
   isPackaged: false,
   getName: jest.fn(() => 'gmc-shelters'),
 };
@@ -13,6 +14,7 @@ class BrowserWindowMock {
   static getAllWindows = jest.fn(() => []);
   static fromWebContents = jest.fn();
   static instances: BrowserWindowMock[] = [];
+  options: unknown;
 
   loadURL = jest.fn();
   loadFile = jest.fn();
@@ -30,7 +32,8 @@ class BrowserWindowMock {
     send: jest.fn(),
   };
 
-  constructor(_options?: unknown) {
+  constructor(options?: unknown) {
+    this.options = options;
     BrowserWindowMock.instances.push(this);
     BrowserWindowMock.fromWebContents.mockImplementation((webContents: unknown) =>
       webContents === this.webContents ? this : null,
